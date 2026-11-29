@@ -1,0 +1,379 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource/cairo/400.css";
+@import "@fontsource/cairo/700.css";
+@import "@fontsource/anton/400.css";
+
+/* Cutroom Dark — see THEME.md */
+@theme {
+  --color-bg: #0a0b0e;
+  --color-surface: #121419;
+  --color-raised: #1a1d24;
+  --color-line: #272b34;
+  --color-ink: #f3f4f6;
+  --color-muted: #9aa0ae;
+  --color-accent: #36c5f0;
+  --color-accent-ink: #03141b;
+  --color-signal: #ff9f43;
+  --color-record: #ff5d73;
+  --color-mint: #1dd1a1;
+  --color-lane-video: #36c5f0;
+  --color-lane-text: #ff9f43;
+  --color-lane-overlay: #ff5d73;
+  --color-lane-audio: #1dd1a1;
+  --color-lane-effect: #a35cff;
+  --color-lane-music: #5b8cff;
+
+  --font-sans: "Manrope Variable", "Manrope Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", "JetBrains Mono Fallback", ui-monospace, monospace;
+  --font-arabic: "Cairo", "Manrope Variable", sans-serif;
+  --font-display: "Anton", "Manrope Variable", sans-serif;
+
+  --radius-card: 12px;
+  --radius-panel: 14px;
+  --radius-sheet: 22px;
+
+  /* Motion tokens (emil-design-eng). UI motion stays at or under 300ms. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --dur-press: 140ms;
+  --dur-hover: 200ms;
+  --dur-panel: 240ms;
+  --dur-exit: 160ms;
+}
+
+/* Metric-matched fallbacks so the swap to the web fonts does not move text. */
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial");
+  size-adjust: 103%;
+  ascent-override: 103%;
+  descent-override: 29%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "JetBrains Mono Fallback";
+  src: local("Courier New");
+  size-adjust: 100%;
+  ascent-override: 102%;
+  descent-override: 30%;
+  line-gap-override: 0%;
+}
+
+:root {
+  color-scheme: dark;
+  --nav-h: 64px;
+}
+
+html {
+  background: var(--color-bg);
+  scroll-behavior: auto;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+body.menu-open { overflow: hidden; }
+
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 35%, transparent);
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+/* One content column with equal left and right edges on every section. */
+.wrap {
+  width: 100%;
+  max-width: 1240px;
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+@media (min-width: 640px) {
+  .wrap { padding-inline: 48px; }
+}
+
+/* Sections size to what they hold, on one vertical rhythm; only the hero
+   claims a full screen. (A forced 100svh left half of most sections empty.) */
+.screen {
+  position: relative;
+  padding-block: clamp(88px, 9vw, 128px);
+  scroll-margin-top: 0;
+}
+.screen-hero {
+  position: relative;
+  min-height: 100svh;
+  padding-top: calc(var(--nav-h) + 48px);
+  padding-bottom: 72px;
+}
+
+/* ---------- Grounds (components/Ground.tsx) ---------- */
+.ground-grid,
+.ground-dots {
+  position: absolute;
+  inset: 0;
+  mask-image: radial-gradient(ellipse 70% 60% at var(--focus, 50% 0%), #000 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at var(--focus, 50% 0%), #000 0%, transparent 75%);
+}
+.ground-grid {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+.ground-dots {
+  background-image: radial-gradient(rgb(255 255 255 / 0.11) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+/* Ambient drift: slow, transform-only, ease-in-out because it is on-screen movement. */
+@keyframes glow-drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(6%, 8%, 0) scale(1.08); }
+  100% { transform: translate3d(-4%, 2%, 0) scale(0.96); }
+}
+.glow-drift {
+  animation: glow-drift 22s var(--ease-in-out) infinite alternate;
+  will-change: transform;
+}
+
+/* ---------- Marquee (ProofBand) ----------
+   Constant motion: linear, transform only, content duplicated once so -50% loops
+   seamlessly. Pauses on hover and from its own button (WCAG 2.2.2). */
+@keyframes marquee { to { transform: translate3d(-50%, 0, 0); } }
+.marquee-mask {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 48s linear infinite;
+}
+.marquee-mask:hover .marquee,
+[data-paused="true"] .marquee { animation-play-state: paused; }
+
+/* ---------- Spotlight cards ----------
+   A soft cyan light that follows a fine pointer inside the card. App.tsx sets
+   --mx/--my on the hovered .spot only (not on a parent), so no wide restyle. */
+.spot { position: relative; isolation: isolate; }
+.spot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 0%), rgb(54 197 240 / 0.11), transparent 65%);
+  opacity: 0;
+  transition: opacity var(--dur-hover) ease;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .spot:hover::before { opacity: 1; }
+}
+
+/* ---------- Nav scroll progress ---------- */
+.nav-progress { transform-origin: 0 50%; }
+
+/* ---------- Pressables ----------
+   Press: scale(0.97), 140ms strong ease-out, so the UI answers at once.
+   Hover: only on devices that really hover, transform + colour only. */
+/* In the components layer so utilities (hidden, sm:inline-flex, text-sm) can override it. */
+@layer components {
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color var(--dur-hover) ease,
+    border-color var(--dur-hover) ease,
+    color var(--dur-hover) ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-solid { background: var(--color-accent); color: var(--color-accent-ink); }
+.btn-line { border: 1px solid var(--color-line); color: var(--color-ink); }
+}
+
+.press {
+  transition:
+    transform var(--dur-press) var(--ease-out),
+    background-color 150ms ease,
+    color 150ms ease,
+    border-color 150ms ease,
+    opacity 150ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lift {
+  transition:
+    transform var(--dur-hover) var(--ease-out),
+    border-color var(--dur-hover) ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-solid:hover { background: #5fd3f5; transform: translateY(-1px); }
+  .btn-line:hover { border-color: var(--color-muted); transform: translateY(-1px); }
+  .lift:hover { transform: translateY(-2px); border-color: #3a3f4b; }
+  .chip:hover { color: var(--color-ink); border-color: #3a3f4b; }
+}
+/* :active after :hover so the press always wins. */
+.btn:active,
+.press:active { transform: scale(0.97); }
+.press:disabled:active,
+.btn:disabled:active { transform: none; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--color-line);
+  background: var(--color-raised);
+  color: var(--color-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.chip[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-ink);
+  background: color-mix(in srgb, var(--color-accent) 14%, var(--color-raised));
+}
+
+/* Underlines that draw: a scaled pseudo-element (transform), not background-size (paint). */
+.link-draw {
+  position: relative;
+  transition: color var(--dur-hover) ease;
+}
+.link-draw::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.35em;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-hover) var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .link-draw:hover { color: var(--color-ink); }
+  .link-draw:hover::after { transform: scaleX(1); transform-origin: left; }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.skip {
+  position: fixed;
+  left: 16px;
+  top: 12px;
+  z-index: 100;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  padding: 10px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  transform: translateY(-80px);
+}
+.skip:focus { transform: none; }
+
+/* ---------- Hero entrance: once, on load ----------
+   opacity + transform only; 280ms each, staggered 40ms. Elements are in the
+   layout from the first paint, so nothing shifts. */
+@keyframes enter {
+  from { opacity: 0; transform: translateY(8px); }
+}
+.enter {
+  animation: enter 280ms var(--ease-out) backwards;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ---------- Nav glass ----------
+   The blurred ground is always mounted; only its opacity changes. */
+.nav-glass {
+  opacity: 0;
+  transition: opacity var(--dur-hover) ease;
+}
+.nav-glass[data-on="true"] { opacity: 1; }
+
+/* ---------- Panels that mount (inspector, roadmap rows) ----------
+   @starting-style gives an interruptible enter transition without JS. */
+.panel-in {
+  transition: opacity 200ms ease, transform 200ms var(--ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* ---------- Crossfades ---------- */
+.xfade { transition: opacity 200ms ease; }
+
+/* ---------- Constant motion: data along diagram wires ----------
+   A gradient strip moved by transform (compositor), linear because it is
+   constant motion. */
+.wire { position: relative; overflow: hidden; }
+.wire::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 200%;
+  background: repeating-linear-gradient(90deg, var(--wire, var(--color-accent)) 0 6px, transparent 6px 20px);
+  animation: wire-x 1.1s linear infinite;
+  will-change: transform;
+}
+.wire-v::before {
+  width: auto;
+  height: 200%;
+  background: repeating-linear-gradient(180deg, var(--wire, var(--color-accent)) 0 6px, transparent 6px 20px);
+  animation-name: wire-y;
+}
+@keyframes wire-x { to { transform: translateX(-20px); } }
+@keyframes wire-y { to { transform: translateY(-20px); } }
+.paused .wire::before { animation-play-state: paused; }
+
+/* Snap feedback on the timeline playhead. */
+@keyframes snap-flash {
+  from { opacity: 1; transform: scaleY(1); }
+  to { opacity: 0; transform: scaleY(1.3); }
+}
+
+input[type="range"] {
+  accent-color: var(--color-accent);
+}
+
+/* Reduced motion: fewer and gentler, not zero. Movement goes, opacity and
+   colour stay so state changes still read. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes enter { from { opacity: 0; } }
+  .btn:active, .press:active { transform: none; }
+  .lift:hover, .btn-solid:hover, .btn-line:hover { transform: none; }
+  .panel-in { @starting-style { transform: none; } }
+  .wire::before { animation: none; }
+  .glow-drift, .marquee { animation: none; }
+  .wordmark-fill { clip-path: none !important; }
+}
